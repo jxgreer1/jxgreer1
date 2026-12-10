@@ -2,6 +2,51 @@
    Every photo available to pick from. Loaded by picker.html. */
 window.PHOTO_MANIFEST = [
   {
+    "code": "Dgtxw90jCmc_1",
+    "caption": "CHEMIGRAMS",
+    "date": "Dec 9, 2026",
+    "permalink": "https://www.instagram.com/p/Dgtxw90jCmc/",
+    "thumb": "ig/thumbs/Dgtxw90jCmc_1.jpg",
+    "full": "ig/originals/Dgtxw90jCmc_1.jpg",
+    "ts": "2026-12-09T04:59:59+0000"
+  },
+  {
+    "code": "Dgtxw90jCmc_2",
+    "caption": "CHEMIGRAMS",
+    "date": "Dec 9, 2026",
+    "permalink": "https://www.instagram.com/p/Dgtxw90jCmc/",
+    "thumb": "ig/thumbs/Dgtxw90jCmc_2.jpg",
+    "full": "ig/originals/Dgtxw90jCmc_2.jpg",
+    "ts": "2026-12-09T04:59:59+0000"
+  },
+  {
+    "code": "Dgtxw90jCmc_3",
+    "caption": "CHEMIGRAMS",
+    "date": "Dec 9, 2026",
+    "permalink": "https://www.instagram.com/p/Dgtxw90jCmc/",
+    "thumb": "ig/thumbs/Dgtxw90jCmc_3.jpg",
+    "full": "ig/originals/Dgtxw90jCmc_3.jpg",
+    "ts": "2026-12-09T04:59:59+0000"
+  },
+  {
+    "code": "Dgtxw90jCmc_4",
+    "caption": "CHEMIGRAMS",
+    "date": "Dec 9, 2026",
+    "permalink": "https://www.instagram.com/p/Dgtxw90jCmc/",
+    "thumb": "ig/thumbs/Dgtxw90jCmc_4.jpg",
+    "full": "ig/originals/Dgtxw90jCmc_4.jpg",
+    "ts": "2026-12-09T04:59:59+0000"
+  },
+  {
+    "code": "Dgtxw90jCmc_5",
+    "caption": "CHEMIGRAMS",
+    "date": "Dec 9, 2026",
+    "permalink": "https://www.instagram.com/p/Dgtxw90jCmc/",
+    "thumb": "ig/thumbs/Dgtxw90jCmc_5.jpg",
+    "full": "ig/originals/Dgtxw90jCmc_5.jpg",
+    "ts": "2026-12-09T04:59:59+0000"
+  },
+  {
     "code": "Df_e4RTNTkX",
     "caption": "Pacific Ocean - infrared",
     "date": "Nov 21, 2026",
