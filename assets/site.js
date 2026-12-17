@@ -56,7 +56,7 @@
   /* photographs: alternating one-up and two-up, Apple-ish rhythm */
   var g = document.getElementById("gallery");
   if (g){
-    var rest = POSTS.slice(1), n = 0, k = 0;
+    var rest = POSTS.slice(0), n = 0, k = 0;   /* every photo, the latest too */
     while (n < rest.length){
       if (k % 3 === 0){
         g.appendChild(shot(rest[n], n)); n += 1;
