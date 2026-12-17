@@ -14,10 +14,12 @@
 /* project cover morphs out of its card on the Projects page */
 ::view-transition-image-pair(cover-troodon),
 ::view-transition-image-pair(cover-miata),
-::view-transition-image-pair(cover-tire){overflow:hidden;border-radius:clamp(14px,1.6vw,22px)}
+::view-transition-image-pair(cover-tire),
+::view-transition-image-pair(cover-kinik){overflow:hidden;border-radius:clamp(14px,1.6vw,22px)}
 ::view-transition-old(cover-troodon),::view-transition-new(cover-troodon),
 ::view-transition-old(cover-miata),::view-transition-new(cover-miata),
-::view-transition-old(cover-tire),::view-transition-new(cover-tire){height:100%;object-fit:cover}
+::view-transition-old(cover-tire),::view-transition-new(cover-tire),
+::view-transition-old(cover-kinik),::view-transition-new(cover-kinik){height:100%;object-fit:cover}
 @media (prefers-reduced-motion:reduce){
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }

@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="KINIK, Jack Greer's kinetic mirror wall: 37 hexagonal mirrors on 74 servos, a Raspberry Pi 5, face tracking and choreographed shows. In progress.">
+<link rel="canonical" href="https://greerjack.com/projects/kinik.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Jack Greer">
+<meta property="og:title" content="KINIK Kinetic Mirror Wall">
+<meta property="og:description" content="37 hexagonal mirrors, each tilted by two servos. It plays shows, and with a camera it aims every mirror at you.">
+<meta property="og:url" content="https://greerjack.com/projects/kinik.html">
+<meta property="og:image" content="https://greerjack.com/assets/projects/kinik/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/favicon.png">
+<title>KINIK Kinetic Mirror Wall · Jack Greer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* same tokens as assets/site.css */
+:root{
+  color-scheme: light;
+  --bg:#FFFFFF;
+  --bg-alt:#F5F5F7;
+  --ink:#1D1D1F;
+  --ink-2:#6E6E73;
+  --rule:#D2D2D7;
+  --accent:#0A7D82;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","SF Pro",
+         "Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --gut:clamp(22px,5vw,48px);
+  --page:860px;
+  --mid:1100px;
+  --wide:1400px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--sans);
+  font-size:clamp(16px,1.1vw,17px);line-height:1.5;letter-spacing:-.003em;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+
+.inner{max-width:var(--page);margin:0 auto;padding-inline:var(--gut)}
+.inner.mid{max-width:var(--mid)}
+
+/* ---------- nav ---------- */
+.nav{
+  position:sticky;top:0;z-index:50;height:48px;
+  background:rgba(255,255,255,.86);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid rgba(0,0,0,.09);
+}
+.nav-in{
+  max-width:var(--wide);margin:0 auto;padding-inline:var(--gut);height:100%;
+  display:flex;align-items:center;gap:clamp(16px,3vw,34px);
+}
+.nav a{text-decoration:none;font-size:13px;color:var(--ink-2);transition:color .2s ease;white-space:nowrap}
+.nav a:hover{color:var(--ink)}
+.nav .logo{font-size:15px;font-weight:600;color:var(--ink);margin-right:auto;letter-spacing:-.012em}
+.nav a[aria-current="page"]{color:var(--ink);font-weight:500}
+@media (max-width:520px){.nav-in{gap:14px}.nav a{font-size:12.5px}.nav .logo{font-size:14px}}
+@media (max-width:400px){.nav-in{gap:11px}.nav a{font-size:12px}}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;padding-block:clamp(64px,10vw,120px) clamp(40px,6vw,64px)}
+.status{
+  display:inline-block;padding:3px 12px;border-radius:980px;
+  background:rgba(10,125,130,.1);color:var(--accent);font-weight:600;font-size:13px;
+}
+.eyebrow{display:block;margin-top:18px;font-size:15px;font-weight:600;color:var(--ink-2);letter-spacing:.01em}
+.hero h1{
+  margin:6px 0 0;font-size:clamp(38px,7vw,72px);font-weight:600;
+  line-height:1.05;letter-spacing:-.022em;text-wrap:balance;
+}
+.lede{
+  margin:clamp(16px,2.4vw,22px) auto 0;max-width:36ch;
+  font-size:clamp(19px,2.4vw,24px);line-height:1.35;font-weight:500;
+  letter-spacing:-.012em;color:var(--ink-2);text-wrap:balance;
+}
+@media (prefers-reduced-motion:no-preference){
+  .hero > *, .cover{animation:heroIn .7s var(--ease) backwards}
+  .hero h1{animation-delay:.06s}
+  .lede{animation-delay:.12s}
+  .cover{animation-delay:.2s}
+}
+@keyframes heroIn{from{opacity:0;transform:translateY(16px)}}
+
+.cover-wrap{padding-inline:var(--gut)}
+.cover{
+  max-width:var(--mid);margin:0 auto;aspect-ratio:1280/570;
+  border-radius:clamp(14px,1.6vw,22px);overflow:hidden;background:#E8E8ED;
+}
+.cover img{width:100%;height:100%;object-fit:cover}
+/* the wall sits centre frame; on a phone, crop in on it rather than shrink it */
+@media (max-width:620px){.cover{aspect-ratio:4/3}}
+
+/* ---------- facts ---------- */
+.facts{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:clamp(18px,3vw,32px);margin:clamp(48px,7vw,80px) 0 0;padding:0;
+}
+.facts div{border-top:1px solid var(--rule);padding-top:14px}
+.facts dt{font-size:13px;font-weight:600;color:var(--accent);margin:0}
+.facts dd{margin:6px 0 0;font-size:16px;line-height:1.5;color:var(--ink)}
+
+/* ---------- sections ---------- */
+section{margin-top:clamp(64px,9vw,112px)}
+section h2{
+  margin:0;font-size:clamp(28px,4.4vw,44px);font-weight:600;
+  line-height:1.08;letter-spacing:-.017em;text-wrap:balance;
+}
+section p{margin:16px 0 0;font-size:clamp(17px,2vw,19px);line-height:1.65;color:var(--ink-2);max-width:62ch}
+section p strong{color:var(--ink);font-weight:600}
+section p i{color:var(--ink)}
+
+/* labelled list: the bold lead-in carries the point, the rest explains */
+.points{list-style:none;margin:clamp(22px,3vw,30px) 0 0;padding:0;display:flex;flex-direction:column}
+.points li{
+  padding-block:clamp(16px,2.2vw,20px);border-top:1px solid var(--rule);
+  display:grid;grid-template-columns:minmax(150px,13em) minmax(0,1fr);gap:4px 28px;
+  font-size:16px;line-height:1.6;color:var(--ink-2);
+}
+.points li:last-child{border-bottom:1px solid var(--rule)}
+.points b,.points strong{color:var(--ink);font-weight:600}
+@media (max-width:620px){.points li{grid-template-columns:1fr}}
+
+/* done / next: a filled dot for done, an open one for still to do */
+.todo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,3vw,40px);margin-top:clamp(24px,3.4vw,36px)}
+@media (max-width:620px){.todo{grid-template-columns:1fr}}
+.todo h3{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--accent)}
+.todo ul{margin:0;padding:0;list-style:none}
+.todo li{
+  position:relative;padding:10px 0 10px 26px;border-top:1px solid var(--rule);
+  font-size:16px;line-height:1.5;color:var(--ink-2);
+}
+.todo li::before{
+  content:"";position:absolute;left:2px;top:17px;width:11px;height:11px;border-radius:50%;
+  border:1.5px solid var(--ink-2);
+}
+.todo .done li::before{background:var(--accent);border-color:var(--accent)}
+
+/* ---------- media ---------- */
+.clip{margin:clamp(28px,4vw,44px) 0 0}
+.clip video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#1B1B1F;border-radius:clamp(14px,1.6vw,22px)}
+.clip .wide-shot{display:block;width:100%;height:auto;border-radius:clamp(14px,1.6vw,22px);background:#E8E8ED}
+.clip figcaption{margin-top:12px;font-size:14px;color:var(--ink-2);text-align:center}
+.clip figcaption b{color:var(--ink);font-weight:600}
+
+/* ---------- stack ---------- */
+.stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:clamp(22px,3vw,36px);margin:clamp(24px,3.4vw,36px) 0 0;padding:0}
+.stack div{display:flex;flex-direction:column;gap:10px}
+.stack dt{font-size:13px;font-weight:600;color:var(--accent);margin:0}
+.stack dd{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 11px;border-radius:980px;background:var(--bg-alt);font-size:14px;color:var(--ink)}
+
+.back{
+  display:inline-flex;align-items:center;gap:6px;margin-top:clamp(64px,9vw,112px);
+  color:var(--accent);text-decoration:none;font-size:16px;font-weight:500;
+}
+.back:hover{opacity:.7}
+
+footer{background:var(--bg-alt);border-top:1px solid var(--rule);padding-block:30px 40px;margin-top:clamp(72px,10vw,128px)}
+.foot{
+  max-width:var(--wide);margin:0 auto;padding-inline:var(--gut);
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);
+}
+</style>
+<link rel="stylesheet" href="../assets/project.css?v=20261216a">
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-in">
+    <a class="logo" href="../index.html">Jack Greer</a>
+    <a href="../experience.html">Experience</a>
+    <a href="../projects.html" aria-current="page">Projects</a>
+    <a href="../photographs.html">Photographs</a>
+    <a href="../contact.html">Contact</a>
+  </div>
+</nav>
+<nav class="subnav" aria-label="On this page">
+  <div class="subnav-in">
+    <a class="subnav-title" href="#top">KINIK</a>
+    <div class="subnav-links">
+      <a href="#top">Overview</a>
+      <a href="#cell">The cell</a>
+      <a href="#demo">Demo</a>
+      <a href="#modes">Modes</a>
+      <a href="#electronics">Electronics</a>
+      <a href="#status">Status</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <header class="hero inner" id="top">
+    <span class="status">In progress</span>
+    <span class="eyebrow">Kinetic mirror wall</span>
+    <h1>KINIK</h1>
+    <p class="lede">37 hexagonal mirrors, each tilted by two servos. It plays choreographed shows, and with a camera it can find your face and aim every mirror at you.</p>
+  </header>
+
+  <div class="cover-wrap">
+    <div class="cover" style="view-transition-name:cover-kinik">
+      <img src="../assets/projects/kinik/wall.jpg" width="1280" height="570"
+           alt="Render of the hexagonal mirror wall hanging on a white wall, its mirrors tilted in a wave">
+    </div>
+  </div>
+
+  <div class="inner">
+    <dl class="facts">
+      <div><dt>Mirrors</dt><dd>37, in a centred hex</dd></div>
+      <div><dt>Actuators</dt><dd>74 MG90S servos</dd></div>
+      <div><dt>Brain</dt><dd>Raspberry Pi 5, USB camera</dd></div>
+      <div><dt>Size</dt><dd>0.92 &times; 0.80 m, about 14 kg</dd></div>
+    </dl>
+
+    <section>
+      <h2>The idea</h2>
+      <p>It's inspired by Cigler and Vacek's <i>Reflexion</i>: 91 mirrors on 182 servos across a 5 &times; 4.2 m wall, breaking up your reflection as you walk past. I wanted the same effect at a size that hangs in a room, so I scaled it down to 37 mirrors, three rings instead of five, all running off one 5&nbsp;V supply. It hangs on a French cleat cut from a single 2x4.</p>
+    </section>
+
+    <section id="cell">
+      <h2>One cell</h2>
+      <p>Each mirror sits on a universal joint whose pivot is 17&nbsp;mm behind the glass. Two servos lie in a printed base, and each one pushes the mirror carrier through a short link. One servo tilts it left and right, the other up and down. The two axes interfere with each other by about 15%, and the software solves that exactly, so nothing has to be tuned out by hand.</p>
+      <p>The newest version prints the u-joint, the servo horns and the snap-on links. The links click over balls on the horn and carrier, so the cell has no bought rod ends or threaded rod.</p>
+    </section>
+  </div>
+
+  <div class="inner mid">
+    <figure class="clip">
+      <img class="wide-shot" src="../assets/projects/kinik/cell.jpg" width="1280" height="570" loading="lazy"
+           alt="Exploded render of one cell: hex base, two blue servos, links, u-joint, carrier and mirror tile">
+      <figcaption><b>One cell, exploded.</b> Base, servos, horns, links, u-joint, carrier, then the 4 in mirror tile. This render shows the earlier bought u-joint.</figcaption>
+    </figure>
+  </div>
+
+  <div class="inner">
+    <ul class="points">
+      <li><b>Tilt</b><span>24.5&deg; of mechanical reach in every direction, with the software capped at 22&deg;.</span></li>
+      <li><b>Clearance</b><span>Neighbouring mirrors never come closer than 6.8&nbsp;mm, even when both tilt fully toward each other.</span></li>
+      <li><b>Resolution</b><span>About 0.21&deg; of mirror per step of the PWM driver.</span></li>
+      <li><b>Load</b><span>The mirror balances on its pivot, so each servo holds under 3% of its stall torque.</span></li>
+      <li><b>Checked</b><span>A Blender sweep moves every part of a cell through 217 poses up to full tilt. Every pair of parts that shouldn't touch stays at least 0.5&nbsp;mm apart.</span></li>
+    </ul>
+  </div>
+
+  <div class="dark" id="demo">
+    <div class="inner">
+      <section>
+        <h2>Watch it move</h2>
+        <p>This is rendered in Blender, but the wall's own control software drives it: the same shows, tracking, slew limits and servo math that will run on the Pi. Every horn, link and mirror sits where the real one would.</p>
+      </section>
+    </div>
+
+    <div class="inner mid">
+      <figure class="clip">
+        <video src="../assets/projects/kinik/demo.mp4" width="1280" height="720"
+               data-autoplay muted loop playsinline controls preload="metadata"
+               poster="../assets/projects/kinik/wall.jpg"
+               aria-label="Rendered demo of the mirror wall running its shows and tracking modes"></video>
+        <figcaption>The 74 second demo render. It was made before the joints were redesigned as printed parts.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="inner">
+    <section id="modes">
+      <h2>What it does</h2>
+      <p>A webcam on the top edge finds faces, and the Pi works out where each mirror has to point. There are four tracking modes. When nobody's around, it plays shows: ripple, wave, spiral, breathe, petals, sparkle, scan, domino and wander.</p>
+      <ul class="points">
+        <li><b>Self</b><span>Every mirror aims at your eyes, so you see yourself in all 37 tiles.</span></li>
+        <li><b>Swap</b><span>With two people, each one sees the other in every tile.</span></li>
+        <li><b>Spotlight</b><span>Put a lamp in a known spot and the wall gathers its light onto your face.</span></li>
+        <li><b>Fracture</b><span>Your reflection, but each tile drifts off on its own.</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="rail wide">
+    <div class="rail-track">
+      <figure class="clip">
+        <img class="wide-shot" src="../assets/projects/kinik/swap.jpg" width="1280" height="570" loading="lazy"
+             alt="Render of the wall with every mirror angled for two viewers">
+        <figcaption><b>Swap.</b> Two viewers, each seeing the other.</figcaption>
+      </figure>
+      <figure class="clip">
+        <img class="wide-shot" src="../assets/projects/kinik/spotlight.jpg" width="1280" height="570" loading="lazy"
+             alt="Render of light rays from a ceiling lamp reflecting off the wall onto a figure's face">
+        <figcaption><b>Spotlight.</b> A lamp's light, bounced onto your face.</figcaption>
+      </figure>
+      <figure class="clip">
+        <img class="wide-shot" src="../assets/projects/kinik/sparkle.jpg" width="1280" height="570" loading="lazy"
+             alt="Render of the wall with each mirror at a different random angle">
+        <figcaption><b>Sparkle.</b> Every mirror drifts on its own, catching light at random.</figcaption>
+      </figure>
+    </div>
+    <div class="rail-nav">
+      <button type="button" data-dir="-1" aria-label="Previous">&lsaquo;</button>
+      <button type="button" data-dir="1" aria-label="Next">&rsaquo;</button>
+    </div>
+  </div>
+
+  <div class="inner">
+    <section>
+      <p>The Pi boots into its own Wi-Fi network. Join it from a phone and a control page opens, where you pick the mode, the shows, the tilt and the timing. It doesn't need the internet.</p>
+      <p>It's also built to be quiet and easy on the servos. Each mirror is limited to 90&deg; a second, every channel starts its pulse at a different point in the frame so all 74 motors never draw current at once, and the servos go limp after 8 seconds without motion, so there's no buzz or heat.</p>
+    </section>
+
+    <section id="electronics">
+      <h2>The back</h2>
+      <p>Everything lives in one printed chamber across the back of the panel: the Pi 5, a 5&nbsp;V 40&nbsp;A supply, a terminal block, a fused mains inlet and five driver boards. Each servo lead drops through a hole under its cell and gets clipped on its way to the chamber. The plywood panel is a two-sided CNC job, with a wiring map engraved on the back.</p>
+    </section>
+  </div>
+
+  <div class="rail wide">
+    <div class="rail-track">
+      <figure class="clip">
+        <img class="wide-shot" src="../assets/projects/kinik/electronics.jpg" width="1280" height="720" loading="lazy"
+             alt="Render of the open electronics chamber: power supply, Pi, terminal block and five green driver boards with servo leads">
+        <figcaption><b>Lids off.</b> The supply in the middle, five driver boards on the right.</figcaption>
+      </figure>
+      <figure class="clip">
+        <img class="wide-shot" src="../assets/projects/kinik/back.jpg" width="1280" height="720" loading="lazy"
+             alt="Render of the full back of the panel, with servo leads running from every cell to the central chamber">
+        <figcaption><b>The whole back.</b> Every lead routed and clipped, with the wall standoffs around the edge.</figcaption>
+      </figure>
+    </div>
+    <div class="rail-nav">
+      <button type="button" data-dir="-1" aria-label="Previous">&lsaquo;</button>
+      <button type="button" data-dir="1" aria-label="Next">&rsaquo;</button>
+    </div>
+  </div>
+
+  <div class="inner">
+    <section>
+      <h2>The zone driver</h2>
+      <p>I designed and routed the driver board in KiCad. One PCA9685 runs 16 servos, which is 8 mirrors, so five boards cover the wall. Each board has a 7.5&nbsp;A fuse, a TVS diode and a bulk cap on its 5&nbsp;V input. The boards share one I2C cable chained board to board, and jumper shunts set their addresses. The board passes ERC and DRC with zero errors.</p>
+    </section>
+  </div>
+
+  <div class="inner mid">
+    <figure class="clip">
+      <img class="wide-shot" src="../assets/projects/kinik/pcb.jpg" width="1568" height="700" loading="lazy"
+           alt="Top view of the zone driver circuit board, with sixteen servo headers, a fuse, a large capacitor and I2C connectors">
+      <figcaption><b>Zone driver, rev A.</b> 90 &times; 55 mm, two layers.</figcaption>
+    </figure>
+  </div>
+
+  <div class="inner">
+    <section>
+      <h2>Built from code</h2>
+      <p>Almost nothing here was drawn by hand. Python scripts generate the Fusion model, every print file, the two-sided CNC program for the panel, the wiring drawings and the PCB. A mechanical check runs after any geometry change. The Pi software has a simulator and 30 tests, so all of it runs without hardware.</p>
+    </section>
+
+    <section id="status">
+      <h2>Where it stands</h2>
+      <p>The design is done. I built and tested a first cell on an Arduino, and it worked. Since then I've redesigned the joints as printed parts, so the next step is a new test cell.</p>
+      <div class="todo">
+        <div class="done">
+          <h3>Done</h3>
+          <ul>
+            <li>Full CAD and Fusion assembly, all 37 cells jointed</li>
+            <li>Prototype cell built and driven from an Arduino</li>
+            <li>Zone driver PCB routed, with no ERC or DRC errors</li>
+            <li>Control software, four tracking modes and nine shows</li>
+            <li>SD card image for the Pi 5</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Next</h3>
+          <ul>
+            <li>Print and test a cell with the new printed joints</li>
+            <li>Order the driver boards</li>
+            <li>Cut the back panel on the CNC</li>
+            <li>First boot on the Pi, with camera tracking on real hardware</li>
+            <li>Print all 39 cells and build the wall</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Tech stack</h2>
+      <dl class="stack">
+        <div><dt>Mechanical</dt><dd>
+          <span class="chip">Fusion</span><span class="chip">CadQuery</span><span class="chip">PETG + TPU</span><span class="chip">CNC plywood</span>
+        </dd></div>
+        <div><dt>Electronics</dt><dd>
+          <span class="chip">KiCad</span><span class="chip">PCA9685</span><span class="chip">I2C</span><span class="chip">MG90S servos</span>
+        </dd></div>
+        <div><dt>Software</dt><dd>
+          <span class="chip">Python</span><span class="chip">Raspberry Pi 5</span><span class="chip">Face tracking</span><span class="chip">Blender</span><span class="chip">Arduino</span>
+        </dd></div>
+      </dl>
+    </section>
+
+    <a class="back" href="../projects.html">&lsaquo; All projects</a>
+  </div>
+</main>
+
+<footer>
+  <div class="foot">
+    <span>Jack Greer, Los Angeles</span>
+    <span>&copy; 2026</span>
+  </div>
+</footer>
+
+<script src="../assets/project.js?v=20261216a"></script>
+</body>
+</html>
