@@ -2,6 +2,33 @@
    Every photo available to pick from. Loaded by picker.html. */
 window.PHOTO_MANIFEST = [
   {
+    "code": "DhAOA1VG8so_1",
+    "caption": "Chemigrams. Part 2",
+    "date": "Dec 16, 2026",
+    "permalink": "https://www.instagram.com/p/DhAOA1VG8so/",
+    "thumb": "ig/thumbs/DhAOA1VG8so_1.jpg",
+    "full": "ig/originals/DhAOA1VG8so_1.jpg",
+    "ts": "2026-12-16T08:53:09+0000"
+  },
+  {
+    "code": "DhAOA1VG8so_2",
+    "caption": "Chemigrams. Part 2",
+    "date": "Dec 16, 2026",
+    "permalink": "https://www.instagram.com/p/DhAOA1VG8so/",
+    "thumb": "ig/thumbs/DhAOA1VG8so_2.jpg",
+    "full": "ig/originals/DhAOA1VG8so_2.jpg",
+    "ts": "2026-12-16T08:53:09+0000"
+  },
+  {
+    "code": "DhAOA1VG8so_3",
+    "caption": "Chemigrams. Part 2",
+    "date": "Dec 16, 2026",
+    "permalink": "https://www.instagram.com/p/DhAOA1VG8so/",
+    "thumb": "ig/thumbs/DhAOA1VG8so_3.jpg",
+    "full": "ig/originals/DhAOA1VG8so_3.jpg",
+    "ts": "2026-12-16T08:53:09+0000"
+  },
+  {
     "code": "Dgtxw90jCmc_1",
     "caption": "CHEMIGRAMS",
     "date": "Dec 9, 2026",
